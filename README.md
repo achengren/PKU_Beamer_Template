@@ -4,6 +4,20 @@
 
 [PDF 预览](main.pdf)
 
+## 模板预览
+
+![封面](preview/cover.png)
+
+| 目录与章节导航 | 表格 |
+|---|---|
+| ![目录](preview/contents.png) | ![表格](preview/table.png) |
+| **多图矩阵** | **流程图** |
+| ![多图矩阵](preview/multi-image.png) | ![流程图](preview/flow.png) |
+| **公式与配图** | |
+| ![公式与配图](preview/formula.png) | |
+
+
+
 ## 快速开始
 
 使用 TeX Live（含 Beamer、CTeX、Fandol、TikZ、latexmk）。本地运行：
