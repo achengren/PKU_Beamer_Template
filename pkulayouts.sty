@@ -1,0 +1,62 @@
+\ProvidesPackage{pkulayouts}[Academic slide layouts]
+% 颜色、表格、插图和链接
+\definecolor{deepblue}{HTML}{006BC4}
+\definecolor{orangeink}{HTML}{C94409}
+\newcommand{\blu}[1]{\textcolor{deepblue}{#1}}
+\newcommand{\hot}[1]{\textcolor{orangeink}{#1}}
+
+\setbeamerfont{title}{size=\fontsize{23}{29}\selectfont}
+\RequirePackage{tabularx,colortbl}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\definecolor{ink}{HTML}{162E44}
+\definecolor{navy}{HTML}{195777}
+\definecolor{sea}{HTML}{087B76}
+\definecolor{mist}{HTML}{EFF5F8}
+\definecolor{refgray}{HTML}{5B6876}
+\newcommand{\sea}[1]{\textcolor{sea}{#1}}
+\newcommand{\refurl}[2]{\textcolor{refgray}{\if\relax\detokenize{#1}\relax\underline{#2}\else\href{#1}{\underline{#2}}\fi}}
+\newcommand{\go}[2]{\textcolor{deepblue}{\if\relax\detokenize{#1}\relax\underline{#2}\else\href{#1}{\underline{#2}}\fi}}
+\newcommand{\lead}[1]{{\fontsize{10.2}{14}\selectfont #1\par}\vspace{.24cm}}
+\newcommand{\last}[1]{\par\vspace{.23cm}\raggedright #1\par}
+\newcommand{\src}[1]{\par\vfill\raggedright{\color{refgray}\fontsize{6.6}{8}\selectfont\hrule height .35pt\vspace{3pt}来源\quad #1\par}}
+\newcommand{\hd}[1]{\textcolor{white}{\bfseries #1}}
+% 图片宽度、最大高度、无扩展名的文件名。未提供图片时显示相同尺寸的空白图位。
+\newcommand{\ill}[3]{%
+  \par\begingroup\centering
+  \global\let\pkuimage\empty
+  \foreach \ext in {jpg,jpeg,png,pdf}{%
+    \IfFileExists{figures/#3.\ext}{\xdef\pkuimage{figures/#3.\ext}}{}%
+  }%
+  \ifx\pkuimage\empty
+    \setlength{\fboxsep}{0pt}%
+    \colorbox{mist}{\parbox[c][#2][c]{#1\linewidth}{\centering\color{refgray}xxx}}%
+  \else
+    \parbox[c][#2][c]{#1\linewidth}{\centering
+      \includegraphics[width=\linewidth,height=#2,keepaspectratio]{\pkuimage}}%
+  \fi
+  \global\let\pkuimage\empty\par\endgroup}
+\newcommand{\point}[2]{\par\textcolor{navy}{\bfseries #1}\par\smallskip #2\par}
+\setbeamerfont{normal text}{size=\fontsize{9.5}{12.8}\selectfont}
+
+\setbeamerfont{frametitle}{size=\fontsize{15.5}{20}\selectfont,series=\mdseries,family=\sffamily}
+\setbeamercolor{frametitle}{fg=black}
+\setbeamercolor{normal text}{fg=ink}
+\setlength{\tabcolsep}{5pt}
+\arrayrulecolor{navy}
+
+
+% A centered image and its caption, with a stable reserved height.
+\newcommand{\figpanel}[3]{\ill{1}{#1}{#2}\centering\smallskip #3\par}
+% Section transition with the normal institutional header and navigation.
+\newcommand{\sectionintro}[2]{%
+  \begin{frame}{#1}
+    \begin{columns}[onlytextwidth,c]
+      \column{.42\linewidth}
+      {\Large\color{pkublue}\CJKfamily{zhsf}#1\par}
+      \medskip #2
+      \column{.54\linewidth}\ill{1}{5.2cm}{section}
+    \end{columns}
+  \end{frame}}
+\usetikzlibrary{positioning,arrows.meta}

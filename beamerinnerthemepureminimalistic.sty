@@ -1,0 +1,354 @@
+% A pure minimalistic LaTeX-Beamer theme for everyone to use.
+% Copyright (C) 2020 Kai Norman Clasen
+
+% This program is free software: you can redistribute it and/or modify
+% it under the terms of the GNU General Public License as published by
+% the Free Software Foundation, either version 3 of the License, or
+% (at your option) any later version.
+
+% This program is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+% GNU General Public License for more details.
+
+% You should have received a copy of the GNU General Public License
+% along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+% This file is part of beamerthemepureminimalistic.
+
+% If problems/bugs are found or enhancements are desired, please contact
+% me over: https://github.com/kai-tub/latex-beamer-pure-minimalistic
+
+\ProvidesPackage{beamerinnerthemepureminimalistic}[v2.0.4]
+
+\mode<presentation>
+
+\def\itemsymbol{\raisebox{0.3ex}{\small$\bullet$}}
+% Save the \item makro to \svitem
+\let\svitem\item
+\makeatletter
+\newenvironment<>{vfilleditems}{%
+  \begin{itemize}[#1]%
+  \let\olditem\item
+  \renewcommand\item[1][\itemsymbol]{
+    \ifnum\@itemdepth=1\relax
+      \vfill
+    \else
+      \ifnum\@itemdepth=2\relax
+        \setlength\itemsep{0.5ex}
+      \else
+        \ifnum\@itemdepth=3\relax
+          \setlength\itemsep{0.25ex}
+    \fi\fi\fi
+    \svitem[##1]
+  }
+}{
+  \end{itemize}\vfill
+}
+\makeatother
+
+
+% ================= 目录页 =================
+% 条目结构：主行 = "编号. 章节短标题"（与底部导航条同源，均可点击跳转）；
+% 若该节写了 \secdesc{...}（见外部主题），主行下方追加一行小灰字描述。
+% 描述经 .aux 跨编译传递，与导航条同理：新增/修改后需编译两遍。
+\makeatletter
+\newcommand\pku@toc@desc@line{%
+    \ifcsname pku@sec@desc@\inserttocsectionnumber\endcsname
+        \expandafter\ifx\csname pku@sec@desc@\inserttocsectionnumber\endcsname\@empty
+        \else
+            \par\nobreak\vskip0.15em
+            {\small\color{gray}\hspace{1.6em}%
+             \csname pku@sec@desc@\inserttocsectionnumber\endcsname\par}%
+            \vskip0.5em
+        \fi
+    \fi
+}
+
+% 注意：模板体内引用 \pku@toc@desc@line 含 @ 字符，必须在 \makeatletter
+% 作用域内完成记号化（.sty 默认 @ 为字母，但本块显式 makeatother 过，
+% 模板定义务必放在 makeatother 之前，否则命令名在 @ 处截断）。
+\defbeamertemplate*{section in toc}{pureminimalistic}{%
+  \hspace{0.5em} \inserttocsectionnumber.~\inserttocsection
+  \pku@toc@desc@line
+}
+\makeatother
+
+% 目录配图：\tocgraphic{图片命令} 设置后，\tableofcontents 自动渲染为
+% "左目录 + 右图垂直居中"两栏；不设置（默认）则目录独占全宽。
+% 与封面 \titlegraphic 同一逻辑：不设定就不放。
+% 注意：包装作用于所有 \tableofcontents 调用（含局部目录）；
+% 两栏宽度为命名长度，可直接调整。
+\makeatletter
+\newlength{\tocTextwidth}    % 目录栏宽度
+\setlength{\tocTextwidth}{.55\textwidth}
+\newlength{\tocImagewidth}   % 配图栏宽度
+\setlength{\tocImagewidth}{.42\textwidth}
+
+\newcommand{\tocgraphic}[1]{\def\pku@tocgraphic{#1}}
+\tocgraphic{}  % 默认无配图
+
+% beamer 的 \tableofcontents 无模板挂载点（直接 \@input{\jobname.toc}，
+% beamerbasetoc.sty:73-93），故以"保存原命令 + 条件重包装"实现两栏。
+% 可选参数 [#1]（如 currentsection）原样转发给原生实现。
+\let\pku@orig@tableofcontents\tableofcontents
+\renewcommand{\tableofcontents}[1][]{%
+    \ifx\pku@tocgraphic\@empty
+        \pku@orig@tableofcontents[#1]%
+    \else
+        \begin{columns}[c]
+            \begin{column}{\tocTextwidth}
+                \pku@orig@tableofcontents[#1]
+            \end{column}%
+            \begin{column}{\tocImagewidth}
+                \centering
+                \pku@tocgraphic
+            \end{column}%
+        \end{columns}%
+    \fi
+}
+\makeatother
+
+\defbeamertemplate*{subsection in toc}{pureminimalistic}{%
+  \hspace{1.5em} \inserttocsectionnumber.\inserttocsubsectionnumber~\inserttocsubsection\par
+}
+
+\defbeamertemplate*{subsubsection in toc}{pureminimalistic}{% No one should use subsubsections in a presentation
+}
+
+\defbeamertemplate*{itemize item}{pureminimalistic}{%
+  \usebeamerfont*{itemize item}\itemsymbol
+}
+
+\defbeamertemplate*{itemize subitem}{pureminimalistic}{%
+  \usebeamerfont*{itemize subitem}\itemsymbol
+}
+
+\defbeamertemplate*{itemize subsubitem}{pureminimalistic}{%
+  \usebeamerfont*{itemize subsubitem}\itemsymbol
+}
+
+\defbeamertemplate*{bibliography item}{pureminimalistic}{%
+  \insertbiblabel
+}
+
+% ================= block 紧凑模板（覆盖 beamer 默认） =================
+% beamer 默认 block 模板为"有底色方框"设计：上 \vskip\medskipamount、
+% colorbox colsep*=.75ex、下 \vskip\smallskipamount。本主题 block 是无框
+% 小标题+正文，且一页常连排 3 个（如科研经历纵向三栏），默认间距叠加
+% 会顶到导航条。此处按无框版式收紧：上边距降为 \smallskipamount、
+% colsep 减半、下边距归零（块间留白由标题字重/颜色区分，不靠空隙）。
+% 仅覆盖 block begin/end 两个 default 变体；alertblock/exampleblock 走
+% 各自的 block alerted/example 模板，不受影响。
+% 结构照抄 beamerinnerthemedefault.sty:390-405，仅调数值；其中
+% \ifbeamercolorempty[bg] 分支因本主题 block body 底色恒空（color 主题
+% 已设 bg=）而固定取 \vskip-.25ex 一支。
+\defbeamertemplate*{block begin}{pureminimalistic}[1][]
+{
+  \par\vskip\smallskipamount%
+  \begin{beamercolorbox}[colsep*=.35ex,#1]{block title}
+    \usebeamerfont*{block title}\insertblocktitle%
+  \end{beamercolorbox}%
+  {\parskip0pt\par}%
+  \usebeamerfont{block body}%
+  \begin{beamercolorbox}[colsep*=.35ex,vmode,#1]{block body}%
+    \vskip-.25ex\vbox{}%
+}
+\defbeamertemplate*{block end}{pureminimalistic}
+{\end{beamercolorbox}\vskip0pt}
+
+% ================= 内容帧辅助：sidepic（左文右图） =================
+% 与目录页"左目录 + 右图"同一版式语言，供正文帧复用：
+%
+%   \begin{sidepic}{图片命令}  正文  \end{sidepic}
+%   \begin{sidepic}[0.62\textwidth]{图片命令}  正文  \end{sidepic}
+%
+% 可选参数 = 文字栏宽度（默认 .55\textwidth，与目录一致）；
+% 图片栏自动取剩余宽度（总占宽 .97\textwidth，余量即两栏间距），
+% 图栏自动 \centering，两栏垂直居中（columns[c]）。
+% 实现说明：\newenvironment 的结束段拿不到开始段参数 #1/#2，
+% 故先存入 \pku@sidepic@... 宏再于结束段取用（同 \pku@endpage@text 套路）。
+\makeatletter
+\newenvironment{sidepic}[2][.55\textwidth]{%
+    \def\pku@sidepic@textw{#1}%
+    \def\pku@sidepic@image{#2}%
+    \begin{columns}[c]
+        \begin{column}{\pku@sidepic@textw}
+}{%
+        \end{column}%
+        \begin{column}{\dimexpr.97\textwidth-\pku@sidepic@textw\relax}
+            \centering \pku@sidepic@image
+        \end{column}%
+    \end{columns}%
+}
+\makeatother
+
+% ================= 内容帧辅助：cardcols（N 栏卡片行 + 短细竖线） =================
+% 用户诉求：把"竖直三栏"版式收进模板——以后改字号/换内容，栏宽与隔线
+% 自动成立，无需重调页面。基于原生 columns，未造新轮子：
+%
+%   \begin{cardcols}          % 可选参数 = 栏数，默认 3
+%       \cardcol{卡片标题}{卡片正文}   % 每调用一次 = 一栏
+%       \cardcol{...}{...}            % 第 2 栏起自动插入隔线栏
+%   \end{cardcols}
+%
+% 栏宽 = (\textwidth − (N−1)×12pt) ÷ N；12pt = 隔线栏宽 4pt + 两侧
+% \columnsep(4pt)。隔线锚定 \textheight（帧正文高度，由页面几何决定，
+% 与字号无关），故字号改动不影响线的长短与位置；[T] 顶对齐保证各栏
+% 标题同一水平线。卡片本体 = 原生 block，样式仍走 block 钩子。
+\makeatletter
+\newcount\pku@cardcols@cnt
+\newcount\pku@cardcols@total
+% 隔线栏本体（自开自闭一个窄 column）。
+\def\pku@cardcols@sep{%
+    \begin{column}{4pt}%
+        \smash{\raisebox{-.38\textheight}{\color{black!30}\rule{.5pt}{.46\textheight}}}%
+    \end{column}%
+}
+\newenvironment{cardcols}[1][3]{%
+    \pku@cardcols@cnt=0%
+    \pku@cardcols@total=#1\relax
+    \setlength{\columnsep}{4pt}%
+    \begin{columns}[T]%
+}{%
+    \end{columns}%
+}
+\newcommand{\cardcol}[2]{%
+    % 坑（实测 2026-11-01）：\begin/\end{column} 不能直接写进 TeX 条件分支——
+    % 分支被跳过时 TeX 仍会展开其中的宏（\end 是可扩展宏），半执行即报
+    % "! Missing } inserted"。故分支内只做不可展开的 \let，隔线在分支外调用。
+    \ifnum\pku@cardcols@cnt>0
+        \let\pku@cardcols@pre=\pku@cardcols@sep
+    \else
+        \let\pku@cardcols@pre=\relax
+    \fi
+    \pku@cardcols@pre
+    \advance\pku@cardcols@cnt1\relax
+    % dimexpr 语法：整数表达式须写在 * 左侧（12pt*(int) 合法，(int)*12pt 非法）
+    \begin{column}{\dimexpr(\textwidth-12pt*(\pku@cardcols@total-1))/\pku@cardcols@total\relax}%
+        \begin{block}{#1}#2\end{block}%
+    \end{column}%
+}
+\makeatother
+
+% ================= 内容帧辅助：framedesc（帧级注释行） =================
+% 与 \secdesc 同类：不是层级，而是挂在某个层级上的"注释"——
+%   \secdesc  注释"章"，显示在目录页该章条目下方；
+%   \framedesc 注释"页"，显示在帧正文末尾（小号灰字 + 加粗标签）。
+% 用法：\framedesc{能力沉淀}{熟练掌握……}   % 冒号由命令自动补
+% 样式全部内置于此，主文件只写内容；段前留白参数化，
+% 需要时 \usetheme 之后 \setlength{\framedescskip}{...} 即可微调。
+\makeatletter
+\newlength{\framedescskip}
+\setlength{\framedescskip}{.35cm}
+\newcommand{\framedesc}[2]{%
+    \par\vspace{\framedescskip}%
+    {\small\color{gray}\textbf{#1：}#2\par}%
+}
+\makeatother
+
+\setlength{\abovecaptionskip}{0ex}
+\setlength{\belowcaptionskip}{1ex}
+
+\setbeamertemplate{caption}{%
+  \insertcaption%
+}
+
+% ================= 封面 / 尾页 =================
+% 原 .tex 主文件中的 [plain] 帧 + TikZ overlay 版式全部迁入此处。
+% 命令命名一律按"功能"而非项目名，且优先复用 beamer 原生命令：
+%
+%   \maketitle                    —— 封面（重定义 beamer 原生命令，见下方说明）
+%   \coverinfo{附加行}             —— 封面"汇报日期"之后的补充信息，多行 \\ 分隔
+%   \makeendpage[样式]{致谢文字}    —— 尾页，样式可选 thanks（默认）/ thanksrule
+%
+% 为什么重定义 \maketitle 而不是新造命令：
+% beamer 原生 \maketitle 是 frame{\titlepage}（beamerbasetitle.sty:21），
+% 用的是普通帧，封面会带上页眉校徽与底部导航条。此处仅将其包进 [plain]
+% 帧，语义（"在此处插入标题页"）与 LaTeX/beamer 用户习惯完全一致。
+%
+% 如何新增尾页样式：仿照下方 \defbeamertemplate{end page}{名字} 再定义一个
+% 变体（体内以 \pku@endpage@text 取致谢文字），即可用
+% \makeendpage[名字]{...} 选用，无需改动任何既有代码。
+\makeatletter
+
+% 封面附加信息行：位于"汇报日期"之后，多行用 \\ 分隔，末行不带 \\。
+% 例：\coverinfo{xxx}
+\newcommand{\coverinfo}[1]{\def\pku@coverinfo{#1}}
+\coverinfo{}  % 默认无附加行
+
+\defbeamertemplate*{title page}{pureminimalistic}{%
+    \begin{tikzpicture}[remember picture, overlay]
+        % 主标题：顶部水平居中，黑体（zhsf）+ 北大蓝，字号取 beamerfont{title}（28/34）
+        \node[anchor=north, text width=\paperwidth, align=center]
+            at ([yshift=-2.2cm]current page.north) {%
+                {\usebeamerfont{title}\sffamily\CJKfamily{zhsf}%
+                 \color{pkublue}\inserttitle}%
+            };
+        % 左下角汇报信息：固定两行 + 可选附加行（空附加行时不产生空表格行）
+        \node[anchor=south west, align=left, font=\small]
+            at ([xshift=1.2cm, yshift=0.8cm]current page.south west) {%
+                \sffamily\CJKfamily{zhsf}%
+                \renewcommand{\arraystretch}{1.5}%
+                \ifx\pku@coverinfo\@empty
+                    \begin{tabular}{l}
+                        汇报人：\insertauthor{} \\
+                        汇报日期：\insertdate{}
+                    \end{tabular}%
+                \else
+                    \begin{tabular}{l}
+                        汇报人：\insertauthor{} \\
+                        汇报日期：\insertdate{} \\
+                        \pku@coverinfo
+                    \end{tabular}%
+                \fi
+            };
+        % 右下角图片：经 beamer 原生 \titlegraphic 传入；未设置时不渲染节点
+        \ifx\inserttitlegraphic\@empty\else
+            \node[anchor=south east]
+                at ([xshift=-0.2cm, yshift=-0.3cm]current page.south east) {%
+                    \inserttitlegraphic
+                };
+        \fi
+    \end{tikzpicture}%
+}
+
+% 封面：[plain] 屏蔽页眉校徽与底部导航条；帧仍计入编号（与原手写 [plain] 帧一致）
+\renewcommand{\maketitle}{%
+    \begin{frame}[plain]
+        \titlepage
+    \end{frame}%
+}
+
+% ---- 尾页模板族："end page" 模板，致谢文字经 \pku@endpage@text 传入 ----
+% 样式一：一句话大字致谢（默认）
+\defbeamertemplate{end page}{thanks}{%
+    \centering
+    \vfill
+    {\sffamily\CJKfamily{zhsf}\fontsize{36}{44}\selectfont
+     \color{pkublue}\pku@endpage@text}%
+    \vfill
+}
+% 样式二：大字致谢 + 下方北大红短横线装饰
+\defbeamertemplate{end page}{thanksrule}{%
+    \centering
+    \vfill
+    {\sffamily\CJKfamily{zhsf}\fontsize{36}{44}\selectfont
+     \color{pkublue}\pku@endpage@text}\par
+    \vspace{0.8cm}
+    {\color{pkured}\rule{3cm}{2pt}}\par
+    \vfill
+}
+
+% 尾页命令：#1 样式名（默认 thanks），#2 致谢文字。
+% 先切换 end page 模板变体，再在 [plain] 帧内调用，互不影响、可多次使用。
+\newcommand{\makeendpage}[2][thanks]{%
+    \setbeamertemplate{end page}[#1]%
+    \def\pku@endpage@text{#2}%
+    \begin{frame}[plain]
+        \usebeamertemplate*{end page}%
+    \end{frame}%
+}
+\makeatother
+
+\mode<all>

@@ -1,0 +1,230 @@
+% !TeX program = xelatex
+\documentclass[aspectratio=169]{beamer}
+\usetheme[customfont]{pureminimalistic}
+% 封面信息
+\title{计算机领域期刊评价方法比较}
+\author{xxx}
+\institute{北京大学}
+\date{xxx}
+
+\usepackage{pkulayouts}
+% 正文编辑从这里开始。来源链接写成 \refurl{网址}{显示文字}。
+\begin{document}
+\coverinfo{xxx}
+\titlegraphic{\includegraphics[width=.38\paperwidth]{boyata.png}}
+\maketitle
+% Optional contents page. Section names are collected automatically.
+\begin{frame}{目录}
+  \tableofcontents
+\end{frame}
+
+% 正文。章节标题自动显示在页底导航中。
+\section{评价背景}
+\secdesc{评价对象与目的}
+\begin{frame}{期刊评价的两种思路}
+  \lead{计算机领域同时重视期刊和高水平学术会议。}
+  \begin{itemize}
+    \setlength{\itemsep}{1.1em}
+    \item \textbf{CCF 推荐目录}\par 同行专家结合领域经验形成推荐等级。
+    \item \textbf{JCR 期刊引证报告}\par 按学科呈现期刊的引文指标和相对排名。
+    \item \textbf{评价结果的解释}\par 结合评价目的、对象和方法理解等级差异。
+  \end{itemize}
+  \last{\blu{两套体系刻画期刊的不同学术特征。}}
+  \src{\refurl{}{示例说明}}
+\end{frame}
+
+% 单图。放入 figures/single.png 或同名 PDF 即可。
+\section{推荐目录}
+\secdesc{评价主体与实施过程}
+\sectionintro{推荐目录}{专家审议与分级推荐}
+\begin{frame}{CCF 按研究方向推荐期刊与会议}
+  \ill{1}{4.95cm}{single}
+  \last{图位示例：各研究方向推荐期刊数量。}
+  \src{\refurl{https://www.ccf.org.cn/Academic_Evaluation/AI/}{CCF 目录}}
+\end{frame}
+
+% 图文。交换两个 column 的代码块可以改为左文右图。
+\begin{frame}{推荐目录通过专家审议持续更新}
+  \lead{目录修订围绕新增、升级和降级等建议展开。}
+  \begin{columns}[onlytextwidth,c]
+    \column{.60\linewidth}
+      \ill{1}{3.95cm}{side}
+    \column{.36\linewidth}
+      \raggedright
+      \point{资料征集}{收集学术数据与专业意见。}
+      \bigskip
+      \point{专家审议}{讨论提案并形成推荐决定。}
+  \end{columns}
+  \src{\refurl{}{CCF 修订公告}}
+\end{frame}
+
+% 并排双图。每一栏有独立的图片与图注。
+\begin{frame}{不同学科可以给出不同的期刊排名}
+  \lead{同一期刊的指标值相同，学科参照群体可能不同。}
+  \begin{columns}[onlytextwidth,T]
+    \column{.485\linewidth}
+      \ill{1}{3.75cm}{left}
+      \centering\smallskip 人工智能学科\par
+    \column{.485\linewidth}
+      \ill{1}{3.75cm}{right}
+      \centering\smallskip 软件工程学科\par
+  \end{columns}
+  \src{\refurl{}{JCR 学科排名}\quad\refurl{}{数据示例}}
+\end{frame}
+
+% 通栏表格。L、C、R 分别表示左对齐、居中和右对齐。
+\section{案例比较}
+\secdesc{样本与分区}
+\begin{frame}{共同期刊的推荐等级与分区}
+  \lead{54 种共同期刊的分区分布节选。}
+  \renewcommand{\arraystretch}{1.55}
+  \begin{tabularx}{\linewidth}{LCRR}
+    \rowcolor{navy}\hd{CCF 等级} & \hd{期刊数} & \hd{Q1} & \hd{Q2} \\
+    \rowcolor{mist}A & 4 & 3 & 1 \\
+                   B & 18 & 9 & 5 \\
+    \rowcolor{mist}C & 32 & 7 & 5 \\
+                   合计 & 54 & 19 & 11 \\
+    \hline
+  \end{tabularx}
+  \last{不同推荐等级之间存在分区交叠。}
+  \src{\refurl{}{2025 数据年 JCR}}
+\end{frame}
+
+% 左图右表。右侧表格可以直接增删行。
+\begin{frame}{共同样本的匹配情况}
+  \lead{以 CCF 人工智能方向的 64 种推荐期刊为例。}
+  \begin{columns}[onlytextwidth,c]
+    \column{.49\linewidth}
+      \ill{1}{3.85cm}{chart}
+    \column{.47\linewidth}
+      \renewcommand{\arraystretch}{1.45}
+      \begin{tabularx}{\linewidth}{LRR}
+        \rowcolor{navy}\hd{匹配结果} & \hd{数量} & \hd{占比} \\
+        \rowcolor{mist}同学科 & 54 & 84.4\% \\
+                       其他学科 & 5 & 7.8\% \\
+        \rowcolor{mist}其余 & 5 & 7.8\% \\
+        \hline
+      \end{tabularx}
+  \end{columns}
+  \last{学科分类影响样本覆盖范围。}
+  \src{\refurl{}{目录与 JCR 导出数据}}
+\end{frame}
+
+% 公式与符号说明
+\section{指标方法}
+\secdesc{计算、解释与应用}
+\begin{frame}{期刊影响因子的计算}
+  \lead{JIF 将特定时间窗口内的引用与发文规模联系起来。}
+  \begin{center}
+    \large
+    \(\displaystyle \mathrm{JIF}=\frac{\text{C}}{\text{N}}\)
+  \end{center}
+  \bigskip
+  \point{分子 C}{统计年内对前两年发表内容的计入引用次数。}
+  \medskip
+  \point{分母 N}{前两年发表的可引文献数量。}
+  \src{\refurl{https://journalcitationreports.zendesk.com/hc/en-gb/articles/28351666061457-Glossary}{JCR 指标说明}}
+\end{frame}
+
+% 尾页
+
+% 双栏文字
+\begin{frame}{两种评价方法的适用条件}
+  \begin{columns}[onlytextwidth,T]
+    \column{.48\linewidth}
+    \point{专家判断}{}
+    \begin{itemize}
+      \item 了解研究方向与发表传统
+      \item 结合代表性成果与专业声誉
+      \item 审议具体调整建议
+    \end{itemize}
+    \column{.48\linewidth}
+    \point{引文计量}{}
+    \begin{itemize}
+      \item 确定统计年度和文献类型
+      \item 按学科组织比较对象
+      \item 计算并公布相对排名
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% 三图横向对照
+\begin{frame}{三个数据年的期刊排名}
+  \lead{在固定样本上观察相对位置的变化。}
+  \begin{columns}[onlytextwidth,T]
+    \column{.31\linewidth}\figpanel{3.65cm}{year-a}{2023}
+    \column{.31\linewidth}\figpanel{3.65cm}{year-b}{2024}
+    \column{.31\linewidth}\figpanel{3.65cm}{year-c}{2025}
+  \end{columns}
+  \src{数据示例}
+\end{frame}
+
+% 四图矩阵
+\begin{frame}{不同统计条件下的结果}
+  \begin{columns}[onlytextwidth,T]
+    \column{.48\linewidth}
+      \figpanel{2.25cm}{grid-a}{两年影响因子}
+      \smallskip\figpanel{2.25cm}{grid-c}{人工智能学科}
+    \column{.48\linewidth}
+      \figpanel{2.25cm}{grid-b}{五年影响因子}
+      \smallskip\figpanel{2.25cm}{grid-d}{软件工程学科}
+  \end{columns}
+\end{frame}
+
+% 一张主图与两张细节图
+\begin{frame}{从学科总体到单刊记录}
+  \begin{columns}[onlytextwidth,c]
+    \column{.62\linewidth}\figpanel{4.9cm}{overview}{学科总体分布}
+    \column{.34\linewidth}
+      \figpanel{2.15cm}{detail-a}{期刊档案}
+      \smallskip\figpanel{2.15cm}{detail-b}{学科名次}
+  \end{columns}
+\end{frame}
+
+% 可编辑流程图
+\begin{frame}{推荐等级的形成过程}
+  \centering
+  \begin{tikzpicture}[node distance=6mm,stage/.style={draw=navy,fill=mist,minimum width=2.55cm,minimum height=1.15cm,align=center,font=\small},arr/.style={-{Stealth},thick,navy}]
+    \node[stage] (a) {征集建议};
+    \node[stage,right=of a] (b) {专家讨论};
+    \node[stage,right=of b] (c) {审议投票};
+    \node[stage,right=of c] (d) {发布目录};
+    \draw[arr] (a)--(b);\draw[arr] (b)--(c);\draw[arr] (c)--(d);
+  \end{tikzpicture}
+  \bigskip
+  \last{目录在既有推荐名单的基础上进行修订。}
+\end{frame}
+
+% 数学推导与分步解释
+\begin{frame}{由学科排名得到相对位置}
+  \lead{设期刊在某一学科中的名次为 $r$，参排期刊数为 $n$。}
+  \begin{align*}
+    Z &= \frac{r}{n},\\
+    Z &\leq 0.25 \quad \Longrightarrow \quad \mathrm{Q1}.
+  \end{align*}
+  \point{示例}{若名次为 20，参排期刊为 100 种，则 $Z=0.20$。}
+  \src{\refurl{https://journalcitationreports.zendesk.com/hc/en-gb/articles/28351666061457-Glossary}{JCR 指标说明}}
+\end{frame}
+
+% 公式与示意图
+\begin{frame}{影响因子的统计窗口}
+  \begin{columns}[onlytextwidth,c]
+    \column{.45\linewidth}
+      \point{两年窗口}{统计前两年发表内容的计入引文。}
+      \[\mathrm{JIF}=\frac{C}{N}\]
+      \point{五年窗口}{延长发表窗口至前五年。}
+    \column{.51\linewidth}\figpanel{4.6cm}{formula}{引文统计窗口示意}
+  \end{columns}
+\end{frame}
+
+% 逐步呈现（overlay）。每次点击出现下一项。
+\begin{frame}{评价结果的使用}
+  \begin{enumerate}
+    \item<1-> 确定评价对象和评价目的。
+    \item<2-> 选择相应学科、年度和指标。
+    \item<3-> 结合成果本身开展判断。
+  \end{enumerate}
+\end{frame}
+
+\makeendpage{谢谢大家}
+\end{document}

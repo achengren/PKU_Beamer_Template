@@ -1,0 +1,261 @@
+% A pure minimalistic LaTeX-Beamer theme for everyone to use.
+% Copyright (C) 2020 Kai Norman Clasen
+
+% This program is free software: you can redistribute it and/or modify
+% it under the terms of the GNU General Public License as published by
+% the Free Software Foundation, either version 3 of the License, or
+% (at your option) any later version.
+
+% This program is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+% GNU General Public License for more details.
+
+% You should have received a copy of the GNU General Public License
+% along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+% This file is part of beamerthemepureminimalistic.
+
+% If problems/bugs are found or enhancements are desired, please contact
+% me over: https://github.com/kai-tub/latex-beamer-pure-minimalistic
+
+\ProvidesPackage{beamerouterthemepureminimalistic}[v2.0.4]
+\RequirePackage{ifthen}
+\RequirePackage{etoolbox}
+\RequirePackage{calc}
+\RequirePackage{tikz}
+
+\mode<presentation>
+
+% ================= 选项处理 =================
+% nofooter：完全禁用底部导航条（封面页等场景可使用 [plain] 帧选项替代）。
+\newboolean{nofooter}
+\setboolean{nofooter}{false}
+
+\DeclareOptionBeamer{nofooter}{\setboolean{nofooter}{true}}
+\ProcessOptionsBeamer
+
+% ================= 文本边距 =================
+% 左右边距对称，控制正文内容区与页面边缘的距离。
+\newlength{\myleftmargin}
+\setlength{\myleftmargin}{.0625\paperwidth}
+\newlength{\myrightmargin}
+\setlength{\myrightmargin}{.0625\paperwidth}
+\setbeamersize{text margin left=\myleftmargin, text margin right=\myrightmargin}
+
+% ================= 页眉 Logo 定位参数 =================
+% Logo 置于每页右上角，通过三个命名长度精确控制位置与尺寸。
+% 修改时任一参数独立生效，无需联动调整其他值。
+\newlength{\logoMarginRight}    % Logo 距页面右边缘的水平间距
+\setlength{\logoMarginRight}{0.8cm}
+\newlength{\logoMarginTop}      % Logo 距页面顶边缘的垂直间距
+\setlength{\logoMarginTop}{0.3cm}
+\newlength{\logoHeight}         % Logo 高度（宽度按原图等比缩放）
+\setlength{\logoHeight}{0.65cm}
+
+% ================= 帧标题（frametitle）间距参数 =================
+% 标题文字下方绘制一条细灰线，三段间距分别独立控制。
+\newlength{\frametitleTopSkip}    % 标题文字距内容区顶部的留白
+\setlength{\frametitleTopSkip}{0.1cm}
+\newlength{\frametitleRuleRaise}  % 下划线的垂直偏移量（负值 = 上移）
+\setlength{\frametitleRuleRaise}{-0.3cm}
+\newlength{\frametitleBottomSkip} % 下划线与正文之间的间距
+\setlength{\frametitleBottomSkip}{0.25cm}
+\newlength{\frametitleRuleHeight} % 下划线粗细
+\setlength{\frametitleRuleHeight}{0.4pt}
+
+% ================= 底部导航条高度 =================
+% 全局长度，供 tikzpicture 内外共用（\vspace 在 tikzpicture 外需要）。
+\newlength{\pkufootbarht}
+\setlength{\pkufootbarht}{0.6cm}
+
+% ================= 章节自动收集机制 =================
+% 在 beamer 内部最终分派点 \beamer@section 上打补丁，捕获每个章节标题。
+% \section{t}、\section[s]{l}、\section*{t} 及带 overlay 规范的形式均收敛于
+% \beamer@section[#1]{#2}（beamerbasesection.sty），因此只需一个补丁覆盖
+% 全部调用形式，且不干扰 beamer 自身的参数解析。
+%
+% \pku@sec@total：章节总数（自动计数，从 0 递增）
+% \pku@sec@name@<N>：第 N 个章节的导航名（统一取短标题，N 从 1 开始）
+% \pku@sec@total@prev：上次编译的章节总数（从 .aux 文件读取）
+%
+% 标题与总数均写入 .aux，下次编译在 \begin{document} 前即可用
+% （LaTeX 以 \makeatletter 状态读取 .aux），导航条从此从第一页完整显示。
+% 首次编译无 .aux，导航条为空底色；编译两次后稳定。
+\newcounter{pku@sec@total}
+
+% 兜底：首次编译时 .aux 不存在，\pku@sec@total@prev 未定义则置 0
+\AtBeginDocument{%
+    \ifdefined\pku@sec@total@prev\else\def\pku@sec@total@prev{0}\fi%
+}
+
+% 补丁：计数 + 存储标题 + 捕获起始页码，再调用原始 \beamer@section
+\let\pku@orig@beam@section\beamer@section
+\long\def\beamer@section[#1]#2{%
+    \stepcounter{pku@sec@total}%
+    \expandafter\gdef\csname pku@sec@name@\thepku@sec@total\endcsname{#1}%
+    % 捕获本节起始页码：\section 执行的瞬间 \c@page 恰为下一帧（即本节第一帧）
+    % 的页号——beamer 原生目录跳转 \sectionlink 也在同一时点取该值
+    % （见 beamerbasesection.sty:197）。用于构造 \hyperlink{Navigation<页号>}，
+    % beamer 会为每一页自动定义 Navigation<页号> 锚点（beamerbasenavigation.sty:655）。
+    \expandafter\xdef\csname pku@sec@page@\thepku@sec@total\endcsname{\the\c@page}%
+    \pku@orig@beam@section[#1]{#2}%
+}
+
+% \secdesc{一句话描述} —— 紧跟在 \section{...} 之后使用（可选）：
+% 为该节在目录页的条目下补充一行小字说明。导航条仍只显示 \section 的
+% 短标题，长信息只进目录，两者分工明确（目录短而含义不清的问题由此解决）。
+% 描述按纯文本书写——它会与章节名一样经 .aux 展开写回，勿放敏感展开的宏。
+% 目标节号取当前 \value{section}，故必须紧跟 \section，不可隔帧补写。
+\newcommand{\secdesc}[1]{%
+    \expandafter\gdef\csname pku@sec@desc@\number\value{section}\endcsname{#1}%
+}
+
+% 文档结束时将章节总数和所有章节名称写入 .aux 文件，供下次编译使用
+% （beamer 自身也以 \immediate\write\@auxout 方式传递 \inserttotalframenumber，
+%  见 beamerbasemisc.sty，此为同一模式的官方先例）
+\AtEndDocument{%
+    \immediate\write\@auxout{\string\gdef\string\pku@sec@total@prev{\thepku@sec@total}}%
+    \count@=1\relax%
+    \loop\ifnum\count@<\numexpr\thepku@sec@total+1\relax%
+        % 逐行写入：\expandafter\gdef\csname pku@sec@name@N\endcsname{标题文本}
+        % 关键点 1：控制序列名含数字（如 ...@1），而数字不是 catcode 11（字母），
+        %   直接写 "\pku@sec@name@1" 在读回时会在数字处截断、定义出错误的宏。
+        %   \csname...\endcsname 不受 catcode 限制可构造任意名字，读回时
+        %   \expandafter 先展开 \csname 得到真实控制序列，再交由 \gdef 定义。
+        % 关键点 2：\csname 后必须用 \space 显式产生空格。记号化阶段控制词
+        %   （如 \string\csname）后的空格会被跳过，不写 \space 会得到 "\csnamepku"
+        %   连体、读回时解析为未定义控制序列。
+        \immediate\write\@auxout{%
+            \string\expandafter\string\gdef
+            \string\csname\space pku@sec@name@\the\count@\string\endcsname{%
+                \csname pku@sec@name@\the\count@\endcsname%
+            }%
+        }%
+        % 章节起始页码同样写入（供导航条 \hyperlink 使用）；
+        % 页码是纯数字，但仍须用同一 \csname\space 安全写法构造宏名
+        \immediate\write\@auxout{%
+            \string\expandafter\string\gdef
+            \string\csname\space pku@sec@page@\the\count@\string\endcsname{%
+                \csname pku@sec@page@\the\count@\endcsname%
+            }%
+        }%
+        % 章节描述（\secdesc 收集）同样写入，供目录页渲染。
+        % 无描述的节必须显式写空值：.aux 是追加式读回，若不覆盖，
+        % 上一轮编译残留的旧描述会一直显示在目录里。
+        \immediate\write\@auxout{%
+            \string\expandafter\string\gdef
+            \string\csname\space pku@sec@desc@\the\count@\string\endcsname{%
+                \ifcsdef{pku@sec@desc@\the\count@}%
+                    {\csname pku@sec@desc@\the\count@\endcsname}%
+                {}%
+            }%
+        }%
+        \advance\count@\@ne%
+    \repeat%
+}
+
+% ================= 页眉模板 =================
+% 在每页右上角放置校徽，位置由 \logoMarginRight 和 \logoMarginTop 控制。
+% 使用 TikZ overlay 定位，不占用文本区域空间。
+\defbeamertemplate*{headline}{pureminimalistic}{
+    \begin{tikzpicture}[remember picture, overlay]
+        \node[anchor=north east, inner sep=0pt]
+            at ([xshift=-\logoMarginRight, yshift=-\logoMarginTop]current page.north east) {
+                \includegraphics[height=\logoHeight]{pku_logo.png}
+            };
+    \end{tikzpicture}
+}
+
+% ================= 帧标题模板 =================
+% 标题文字左对齐，下方绘制一条浅灰细线，与正文间距由命名长度控制。
+\defbeamertemplate*{frametitle}{pureminimalistic}{
+    \vspace*{\frametitleTopSkip}
+    \usebeamerfont{frametitle}\insertframetitle\par
+    \vspace*{\frametitleRuleRaise}
+    {\color{gray!50}\rule{\textwidth}{\frametitleRuleHeight}}
+    \vspace*{\frametitleBottomSkip}
+}
+
+% ================= 底部自适应导航条 =================
+% 浅红底色上按章节数等分，当前章节以深红高亮白字显示，其余为灰字。
+% 章节间以白色竖线分隔，页码置于右下角。
+%
+% 自动从 \section{...} 提取标题，无需手动定义。
+% 依赖：\pku@sec@total@prev（上次编译的章节总数，从 .aux 读取）、\pku@sec@name@<N>（自动存储）
+%
+% 注意：封面/目录等前置帧使用 [plain] 选项时不显示导航条。
+% 若前置帧未使用 [plain]，\ifcsdef 检查会跳过未定义的章节名。
+% 首次编译时所有章节名均未定义，导航条为空白；第二次编译起完整显示。
+\defbeamertemplate*{footline}{pureminimalistic}{%
+    \begin{tikzpicture}[remember picture, overlay]
+        % 每段宽度 = 页面总宽 / 章节数（至少为 1 避免除零）
+        % 使用上次编译的章节总数，确保导航条从第一页起就完整显示
+        % 注意：pgfmath 函数 max() 不带反斜杠，\max 是 TeX 原语（数学字体寄存器）
+        \pgfmathsetlengthmacro{\blockw}{\paperwidth/max(1,\pku@sec@total@prev)}%
+
+        % 浅红底色
+        \fill[pku_light_red] (current page.south west)
+            rectangle ([yshift=\pkufootbarht]current page.south east);
+
+        % 遍历章节：绘制高亮色块与文字
+        % 首次编译时 \pku@sec@total@prev 为 0，跳过循环避免画出多余元素
+        \ifnum\pku@sec@total@prev>0\relax
+        \foreach \n in {1,...,\pku@sec@total@prev}{%
+            % 检查章节名是否已定义（处理首次编译或章节名缺失的情况）
+            \ifcsdef{pku@sec@name@\n}{%
+                % 深红高亮色块（仅当前章节）
+                \ifnum\value{section}=\n\relax
+                    \fill[pkured] ([xshift={(\n-1)*\blockw}]current page.south west)
+                        rectangle ([xshift={\n*\blockw}, yshift=\pkufootbarht]current page.south west);
+                \fi
+                % 章节文字：当前章节白字加粗，其余灰字
+                % 标签可点击：包裹 \hyperlink{Navigation<起始页码>}。
+                % 采用 beamer 自身的 \edef 安全写法（beamerbasesection.sty:211）：
+                %   \noexpand 让 \hyperlink 留待执行期展开，目的地中的页码 csname
+                %   在 \edef 期即时展开成纯数字；\unexpanded 保护标题文本不被
+                %   完全展开（标题可能含字体切换等命令）。
+                % 页码宏 \pku@sec@page@<N> 若未定义（首次编译或旧 .aux 无此项），
+                % 回退为纯文本，避免 \hyperlink 指向不存在目的地。
+                \ifcsdef{pku@sec@page@\n}%
+                    {\edef\pku@seclink{%
+                        \noexpand\hyperlink{Navigation\csname pku@sec@page@\n\endcsname}%
+                            {\unexpanded{\csname pku@sec@name@\n\endcsname}}%
+                    }}%
+                    {\def\pku@seclink{\csname pku@sec@name@\n\endcsname}}%
+                \ifnum\value{section}=\n\relax
+                    \node[text=white, font=\small\bfseries] at
+                        ([xshift={(\n-0.5)*\blockw}, yshift=0.3cm]current page.south west)
+                        {\pku@seclink};
+                \else
+                    \node[text=black!60, font=\small] at
+                        ([xshift={(\n-0.5)*\blockw}, yshift=0.3cm]current page.south west)
+                        {\pku@seclink};
+                \fi
+            }{}%
+        }%
+        \fi
+
+        % 章节间白色竖线分隔符（不含首尾边缘）
+        \ifnum\pku@sec@total@prev>1\relax
+        \foreach \n in {1,...,\numexpr\pku@sec@total@prev-1\relax}{%
+            \draw[white, line width=0.5pt]
+                ([xshift=\n*\blockw]current page.south west) --
+                ([xshift=\n*\blockw, yshift=\pkufootbarht]current page.south west);
+        }
+        \fi
+
+        % 右下角页码
+        \node[text=black!80, font=\normalsize, anchor=south east]
+            at ([xshift=-0.3cm, yshift=\pkufootbarht+0.05cm]current page.south east)
+            {\insertframenumber/\inserttotalframenumber};
+    \end{tikzpicture}%
+    \vspace{\pkufootbarht}%
+}
+
+% nofooter 选项：完全禁用底部导航条
+\ifthenelse{\boolean{nofooter}}{
+    \setbeamertemplate{footline}{}
+}{}
+
+\mode<all>

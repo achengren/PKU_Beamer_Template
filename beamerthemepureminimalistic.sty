@@ -1,0 +1,63 @@
+% A pure minimalistic LaTeX-Beamer theme for everyone to use.
+% Copyright (C) 2020 Kai Norman Clasen
+
+% This program is free software: you can redistribute it and/or modify
+% it under the terms of the GNU General Public License as published by
+% the Free Software Foundation, either version 3 of the License, or
+% (at your option) any later version.
+
+% This program is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+% GNU General Public License for more details.
+
+% You should have received a copy of the GNU General Public License
+% along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+% This file is part of beamerthemepureminimalistic.
+
+% If problems/bugs are found or enhancements are desired, please contact
+% me over: https://github.com/kai-tub/latex-beamer-pure-minimalistic
+
+\ProvidesPackage{beamerthemepureminimalistic}[v2.0.4]
+
+\mode<presentation>
+
+% ================= 选项传递 =================
+% darkmode  → 配色主题（切换深色模式）
+% customfont → 字体主题（跳过 FiraSans，由用户通过 fontspec 自行配置）
+% noto      → 字体主题（使用 Noto 字体替代 FiraSans）
+% nofooter  → 外部主题（完全禁用底部导航条）
+\DeclareOptionBeamer{darkmode}{\PassOptionsToPackage{darkmode}{beamercolorthemepureminimalistic}}
+\DeclareOptionBeamer{customfont}{\PassOptionsToPackage{customfont}{beamerfontthemepureminimalistic}}
+\DeclareOptionBeamer{noto}{\PassOptionsToPackage{noto}{beamerfontthemepureminimalistic}}
+\DeclareOptionBeamer{nofooter}{\PassOptionsToPackage{nofooter}{beamerouterthemepureminimalistic}}
+
+\ProcessOptionsBeamer
+
+% ================= 基础宏包依赖 =================
+% 主题自身需要的宏包统一在此加载，.tex 主文件无需再手动 \usepackage。
+% （ctex / fontspec 由字体主题的 customfont 分支按需加载，见下文）
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{tikz}
+
+% 图片资源搜索路径：校徽、封面图等统一放在 logos/ 目录，
+% 主文件 \includegraphics{xxx.png} 直接引用即可。
+\graphicspath{{logos/}}
+
+% 紧凑列表命令（pandoc 生成内容的惯用写法；\providecommand 保证
+% 若用户已自行定义则不覆盖，避免冲突）
+\providecommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}
+
+% ================= 加载子主题 =================
+\usefonttheme{pureminimalistic}
+\usecolortheme{pureminimalistic}
+\useoutertheme{pureminimalistic}
+\useinnertheme{pureminimalistic}
+
+% 隐藏 beamer 默认的导航符号
+\setbeamertemplate{navigation symbols}{}%
+\beamerdefaultoverlayspecification{}
+
+\mode<all>
