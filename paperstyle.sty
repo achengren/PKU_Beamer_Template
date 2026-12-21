@@ -1,0 +1,22 @@
+\ProvidesPackage{paperstyle}[Chinese course paper]
+\RequirePackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\RequirePackage[margin=2.6cm,headheight=15pt,headsep=12pt]{geometry}
+\RequirePackage{fancyhdr,amsmath,graphicx,booktabs,tabularx,caption}
+\RequirePackage[backend=biber,style=gb7714-2025,sorting=none]{biblatex}
+\RequirePackage{xurl}
+\RequirePackage[hidelinks]{hyperref}
+\RequirePackage{setspace}
+\setstretch{1.35}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.25\baselineskip}
+\setlength{\emergencystretch}{2em}
+\ctexset{section={number=\chinese{section},aftername={、},format=\heiti\zihao{4}\raggedright,beforeskip=14pt,afterskip=7pt},subsection={number=（\chinese{subsection}）,aftername={},format=\heiti\zihao{-4}\raggedright,beforeskip=10pt,afterskip=5pt}}
+\captionsetup{font=small,labelsep=quad}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 课程论文}
+\fancyhead[R]{\small\leftmark}
+\fancyfoot[C]{\thepage}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\renewcommand{\headrulewidth}{0.4pt}

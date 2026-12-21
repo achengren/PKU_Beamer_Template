@@ -1,0 +1,48 @@
+% !TeX program = xelatex
+\documentclass[UTF8,a4paper,zihao=-4,fontset=fandol]{ctexart}
+\usepackage{paperstyle}
+\addbibresource{references.bib}
+\title{计算机领域期刊评价方法比较}
+\author{xxx\quad xxx}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+本文以 CCF 推荐目录与 JCR 为例，比较两类评价办法的形成机制，讨论学科分类与指标选择对期刊评价结果的影响。
+\end{abstract}
+\noindent\textbf{关键词：}期刊评价；同行评议；文献计量
+\section{引言}
+期刊是学术成果传播的重要渠道。期刊评价应当结合学科特点与具体用途，研究成果的评价还需要考虑论文本身的贡献\cite{seglen1997}。
+\section{评价方法}
+\subsection{指标计算}
+设 $C$ 为统计年内对前两年文献的计入引用次数，$N$ 为同期可引文献数量，则
+\begin{equation}
+  \mathrm{JIF}=\frac{C}{N}.
+\end{equation}
+\subsection{案例比较}
+表~\ref{tab:compare} 展示两种评价方法的基本区别。
+\begin{table}[htbp]
+\centering
+\caption{期刊评价方法比较}
+\label{tab:compare}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+维度 & CCF & JCR \\
+\midrule
+主要对象 & 计算机领域刊会 & 多学科期刊 \\
+主要方法 & 专家审议 & 引文计量 \\
+结果形式 & A、B、C 类 & 学科排名及分区 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\section{讨论}
+评价对象、统计口径和比较范围共同影响结果的解释。实际研究可以在这里插入数据分析、图表与个人讨论。
+\begin{figure}[htbp]
+\centering
+\fbox{\parbox[c][4cm][c]{.75\linewidth}{\centering 图片占位}}
+\caption{研究结果示意}
+\end{figure}
+\section{结语}
+不同评价办法可以为期刊选择与科研管理提供多维度的信息。
+\printbibliography[title={参考文献}]
+\end{document}
